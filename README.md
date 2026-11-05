@@ -1,60 +1,38 @@
-# ◆ CIRCUITO — Tienda de Tecnología
+# ◆ CIRCUITO — Tienda de Tecnología (Evaluación Parcial 2)
 
-Proyecto académico — Evaluación Parcial N°1, asignatura **DSY1104 Desarrollo Fullstack II**, Duoc UC.
+Segunda fase del proyecto de **DSY1104 Desarrollo Fullstack II**. La tienda de la fase 1 (HTML + JS + LocalStorage) fue migrada a **React**, con una **API REST** (json-server), **react-router** y **Bootstrap 5** responsivo.
 
-Tienda web de productos tecnológicos construida con **HTML5, CSS3, Bootstrap 5 y JavaScript**, sin backend ni base de datos (persistencia local mediante `LocalStorage` y `SessionStorage`), según lo autorizado por el docente para esta primera entrega.
+## Stack
 
-## Integrantes
+- React 19 + Vite
+- react-router-dom (enrutamiento, rutas protegidas por rol)
+- Bootstrap 5 (CSS) sobre el sistema de diseño propio de CIRCUITO
+- json-server (API REST sobre `db.json`)
 
-- David Ulloa
+## Cómo ejecutar
 
-
-## Funcionalidades
-
-| Rol | Funcionalidades |
-|---|---|
-| **Administrador** | Login, catálogo, mantenedor de productos (CRUD), mantenedor de usuarios (CRUD) |
-| **Cliente** | Login, catálogo, carrito de compras con control de stock y confirmación de compra |
-
-## Tecnologías
-
-- HTML5 semántico (`header`, `nav`, `main`, `section`, `article`, `aside`, `footer`)
-- CSS3 con hoja de estilos externa y sistema de diseño propio (`css/styles.css`)
-- Bootstrap 5.3.3 (CDN)
-- JavaScript (vanilla) — validaciones de formulario personalizadas, sin frameworks
-- `LocalStorage` (usuarios, productos) y `SessionStorage` (sesión, carrito)
-
-## Estructura del proyecto
-
-circuito/
-├── index.html # redirige a login o catálogo según la sesión
-├── login.html
-├── catalogo.html
-├── admin.html # mantenedor (solo Administrador)
-├── carrito.html # carrito (solo Cliente)
-├── css/
-│ └── styles.css
-└── js/
-├── db.js # capa de datos: seed y helpers de storage
-├── login.js
-├── catalogo.js
-├── admin.js
-└── carrito.js
-
-
-## Cómo ejecutar el proyecto
-
-Este proyecto usa `LocalStorage`, por lo que **no funciona bien abriendo el HTML directamente con doble clic** (`file://`). Debe levantarse con un servidor local:
-
-**Opción recomendada (Node):**
 ```bash
-npx serve .
+npm install
+npm start        # levanta la API (3001) y la web (5173) a la vez
 ```
 
-**Alternativa (VS Code):**
-Extensión **Live Server** → clic derecho en `login.html` → *Open with Live Server*.
+También por separado: `npm run api` y `npm run dev`. `npm run reset-db` restaura `db.json` desde `db.seed.json`.
 
-Luego abre `login.html` en el navegador.
+- Web: http://localhost:5173
+- API: http://localhost:3001 (`/productos`, `/categorias`, `/usuarios`, `/pedidos`)
+
+La URL de la API se puede cambiar con la variable `VITE_API_URL`.
+
+## Pruebas unitarias (Jasmine + Karma)
+
+```bash
+npm test      # ChromeHeadless, 27 pruebas + reporte de cobertura en coverage/
+```
+
+- Entorno: Karma + Jasmine, bundle con webpack/babel, componentes montados con `react-dom` (`act`) en un navegador real. Requiere Chrome instalado (ruta en `karma.conf.cjs`, o variable `CHROME_BIN`).
+- Cubren: renderizado y renderizado condicional, props, estado/eventos, validadores, filtros, carrito y servicios.
+- Mocks: `fetch` se reemplaza con `spyOn` (`tests/helpers.jsx`), así que no necesitan la API levantada.
+- Cobertura actual: ~77% sentencias, ~81% líneas.
 
 ## Usuarios de prueba
 
@@ -63,13 +41,36 @@ Luego abre `login.html` en el navegador.
 | Administrador | `admin@circuito.cl` | `admin123` |
 | Cliente | `cliente@circuito.cl` | `cliente123` |
 
-## Documentación
+Para ver la vista de pago rechazado, usa una tarjeta terminada en `0000` en el checkout.
 
-- `ERS_CIRCUITO.docx` — Especificación de Requisitos de Software
-- `Planilla_Requerimientos_CIRCUITO.xlsx` — Planilla de requerimientos (Anexo 2)
+## Rutas
 
-## Limitaciones conocidas
+| Ruta | Vista | Acceso |
+|---|---|---|
+| `/` | Inicio (carrusel, categorías, ofertas) | Público |
+| `/catalogo` | Catálogo con búsqueda, filtro, orden | Público |
+| `/categorias`, `/categorias/:id` | Categorías y productos por categoría | Público |
+| `/ofertas` | Productos con descuento | Público |
+| `/producto/:id` | Detalle de producto | Público |
+| `/carrito` → `/checkout` | Carrito y pago | Público (datos autocompletados si hay sesión) |
+| `/compra-exitosa/:id`, `/compra-fallida` | Resultado del pago | Público |
+| `/login`, `/registro` | Autenticación | Público |
+| `/mi-cuenta` | Perfil e historial de pedidos | Sesión |
+| `/admin` (+ `productos`, `categorias`, `usuarios`, `pedidos`) | Panel administrativo con CRUD | Administrador |
 
-- No hay backend ni base de datos: los datos viven en el navegador de cada usuario y no se comparten entre dispositivos.
-- El control de acceso por rol es solo a nivel de interfaz; no constituye una medida de seguridad real (no hay backend que la respalde).
-- Las contraseñas se almacenan en texto plano en `LocalStorage`, aceptable solo para el alcance académico de esta entrega.
+## Estructura
+
+```
+src/
+├── services/    # capa de datos: cliente HTTP + CRUD por recurso (productos, categorias, usuarios, pedidos)
+├── context/     # AuthContext (sesión), CartContext (carrito), ToastContext (avisos)
+├── hooks/       # useFetch, useFormulario, useCatalogo, useLocalStorage
+├── components/  # componentes reutilizables (ProductCard, Modal, CampoFormulario, ...)
+├── pages/       # una página por ruta; pages/admin para el panel
+├── utils/       # formato, validadores, filtros, costos de envío
+└── styles/      # circuito.css
+```
+
+## Notas
+
+- Las contraseñas se guardan en texto plano en `db.json` y el control de roles es solo de interfaz: aceptable para el alcance académico, no para producción.

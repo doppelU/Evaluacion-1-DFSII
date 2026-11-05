@@ -1,0 +1,40 @@
+{
+  "name": "circuito-react",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "api": "json-server --watch db.json --port 3001",
+    "start": "concurrently -n api,web -c cyan,green \"npm run api\" \"npm run dev\"",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "karma start karma.conf.cjs",
+    "reset-db": "node -e \"require('node:fs').copyFileSync('db.seed.json','db.json')\""
+  },
+  "dependencies": {
+    "bootstrap": "^5.3.8",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.5"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.0",
+    "@babel/preset-env": "^8.0.7",
+    "@babel/preset-react": "^8.0.1",
+    "@vitejs/plugin-react": "^6.2.1",
+    "babel-loader": "^10.1.1",
+    "babel-plugin-istanbul": "^8.0.0",
+    "concurrently": "^10.0.6",
+    "jasmine-core": "^7.0.2",
+    "json-server": "^0.17.4",
+    "karma": "^6.4.4",
+    "karma-chrome-launcher": "^3.2.0",
+    "karma-coverage": "^2.2.1",
+    "karma-jasmine": "^5.1.0",
+    "karma-spec-reporter": "^0.0.37",
+    "karma-webpack": "^5.0.1",
+    "vite": "^8.3.6",
+    "webpack": "^5.112.2"
+  }
+}

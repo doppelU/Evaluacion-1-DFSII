@@ -1,0 +1,25 @@
+{
+  "usuarios": [
+    { "id": 1, "nombre": "Administrador", "email": "admin@circuito.cl", "password": "admin123", "rol": "admin", "telefono": "+56 9 1111 1111", "direccion": "Av. Providencia 1234", "comuna": "Providencia", "ciudad": "Santiago" },
+    { "id": 2, "nombre": "Cliente Demo", "email": "cliente@circuito.cl", "password": "cliente123", "rol": "cliente", "telefono": "+56 9 2222 2222", "direccion": "Los Alerces 456", "comuna": "Ñuñoa", "ciudad": "Santiago" }
+  ],
+  "categorias": [
+    { "id": 1, "nombre": "Periféricos", "descripcion": "Teclados, mouse y webcams para tu escritorio.", "imagen": "https://images.pexels.com/photos/7915211/pexels-photo-7915211.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop" },
+    { "id": 2, "nombre": "Pantallas", "descripcion": "Monitores de alta tasa de refresco y color preciso.", "imagen": "https://images.pexels.com/photos/7031697/pexels-photo-7031697.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop" },
+    { "id": 3, "nombre": "Audio", "descripcion": "Audífonos y parlantes para trabajar o jugar.", "imagen": "https://images.pexels.com/photos/7772547/pexels-photo-7772547.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop" },
+    { "id": 4, "nombre": "Componentes", "descripcion": "Almacenamiento, memoria y piezas para tu PC.", "imagen": "https://images.pexels.com/photos/2942361/pexels-photo-2942361.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop" },
+    { "id": 5, "nombre": "Accesorios", "descripcion": "Hubs, cables y todo lo que completa el setup.", "imagen": "https://images.pexels.com/photos/4195404/pexels-photo-4195404.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop" },
+    { "id": 6, "nombre": "Mobiliario", "descripcion": "Sillas y escritorios pensados para largas jornadas.", "imagen": "https://images.pexels.com/photos/8546651/pexels-photo-8546651.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop" }
+  ],
+  "productos": [
+    { "id": 1, "nombre": "Teclado mecánico Aurora TKL", "descripcion": "Switches lineales, retroiluminación RGB por tecla, layout TKL. Construcción en aluminio, cable USB-C desmontable y memoria interna para tres perfiles.", "precio": 54990, "descuento": 15, "stock": 14, "categoriaId": 1, "imagen": "https://images.pexels.com/photos/7915211/pexels-photo-7915211.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop" },
+    { "id": 2, "nombre": "Mouse Vortex Wireless", "descripcion": "Sensor óptico 16000 DPI, 60 hrs de batería, agarre ergonómico. Conexión 2.4 GHz y Bluetooth con cambio rápido entre dispositivos.", "precio": 32990, "descuento": 0, "stock": 22, "categoriaId": 1, "imagen": "https://images.pexels.com/photos/17821147/pexels-photo-17821147.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop" },
+    { "id": 3, "nombre": "Monitor Nébula 27\" 165Hz", "descripcion": "Panel IPS QHD, 165Hz, 1ms, ideal para diseño y gaming. Cobertura sRGB 99%, soporte regulable en altura y entradas HDMI 2.1 y DisplayPort.", "precio": 219990, "descuento": 10, "stock": 7, "categoriaId": 2, "imagen": "https://images.pexels.com/photos/7031697/pexels-photo-7031697.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop" },
+    { "id": 4, "nombre": "Audífonos Pulse ANC", "descripcion": "Cancelación activa de ruido, 30 hrs de autonomía, drivers 40mm. Micrófono con reducción de ruido y carga rápida USB-C.", "precio": 69990, "descuento": 20, "stock": 18, "categoriaId": 3, "imagen": "https://images.pexels.com/photos/7772547/pexels-photo-7772547.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop" },
+    { "id": 5, "nombre": "SSD NVMe Rapida 1TB", "descripcion": "Lectura hasta 7000 MB/s, disipador incluido, PCIe Gen4. Compatible con PS5 y notebooks con ranura M.2 2280.", "precio": 74990, "descuento": 0, "stock": 30, "categoriaId": 4, "imagen": "https://images.pexels.com/photos/2942361/pexels-photo-2942361.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop" },
+    { "id": 6, "nombre": "Webcam Cristal 4K", "descripcion": "Grabación 4K30, enfoque automático, micrófono dual. Tapa de privacidad física y montaje universal para monitor o trípode.", "precio": 45990, "descuento": 0, "stock": 11, "categoriaId": 1, "imagen": "https://images.pexels.com/photos/7172701/pexels-photo-7172701.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop" },
+    { "id": 7, "nombre": "Hub USB-C Nexo 8-en-1", "descripcion": "HDMI 4K, lector SD, 3x USB 3.0, PD 100W passthrough. Carcasa de aluminio que disipa el calor y cable integrado de 15 cm.", "precio": 27990, "descuento": 25, "stock": 25, "categoriaId": 5, "imagen": "https://images.pexels.com/photos/4195404/pexels-photo-4195404.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop" },
+    { "id": 8, "nombre": "Silla ergonómica Vertice", "descripcion": "Soporte lumbar ajustable, reclinable 135°, malla transpirable. Apoyabrazos 4D y base de nylon reforzado, soporta hasta 120 kg.", "precio": 159990, "descuento": 0, "stock": 5, "categoriaId": 6, "imagen": "https://images.pexels.com/photos/8546651/pexels-photo-8546651.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop" }
+  ],
+  "pedidos": []
+}
