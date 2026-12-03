@@ -1,25 +1,23 @@
-import { crud } from "./api";
-import { productosService } from "./productosService";
+import { crud, request } from "./api";
 
 const base = crud("pedidos");
 
 export const pedidosService = {
-  ...base,
-  listarPorUsuario: (usuarioId) => base.listar(`?usuarioId=${usuarioId}&_sort=id&_order=desc`),
+  listar: () => base.listar(), // solo admin, del más reciente al más antiguo
+  obtener: base.obtener,
+  listarMios: () => request("/pedidos/mios"),
+  cambiarEstado: (id, estado) => request(`/pedidos/${id}/estado`, { method: "PATCH", body: { estado } }),
 
-  // Confirma una compra: revisa stock actual, crea el pedido y descuenta stock.
-  async crearPedido(pedido) {
-    const actuales = await Promise.all(pedido.items.map((i) => productosService.obtener(i.productoId)));
-    const sinStock = pedido.items.find((item, idx) => actuales[idx].stock < item.cantidad);
-    if (sinStock) {
-      throw new Error(`Stock insuficiente para "${sinStock.nombre}".`);
-    }
-    const creado = await base.crear(pedido);
-    await Promise.all(
-      pedido.items.map((item, idx) =>
-        productosService.actualizar(item.productoId, { stock: actuales[idx].stock - item.cantidad })
-      )
-    );
-    return creado;
-  },
+  // Confirma una compra. Solo se envía qué se compra y cuánto: el backend valida stock,
+  // calcula precios, envío y total, y descuenta el stock en una transacción.
+  crearPedido: ({ cliente, envio, pago, items }) =>
+    request("/pedidos", {
+      method: "POST",
+      body: {
+        cliente,
+        envio: { tipo: envio.tipo, direccion: envio.direccion, comuna: envio.comuna, ciudad: envio.ciudad },
+        pago,
+        items: items.map((i) => ({ productoId: i.productoId, cantidad: i.cantidad })),
+      },
+    }),
 };

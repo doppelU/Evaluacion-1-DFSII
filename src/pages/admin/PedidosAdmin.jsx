@@ -11,12 +11,12 @@ const ESTADOS = ["pagado", "enviado", "entregado", "cancelado"];
 
 export default function PedidosAdmin() {
   const toast = useToast();
-  const { data: pedidos, cargando, error, recargar } = useFetch(() => pedidosService.listar("?_sort=id&_order=desc"), []);
+  const { data: pedidos, cargando, error, recargar } = useFetch(() => pedidosService.listar(), []);
   const [detalle, setDetalle] = useState(null);
 
   async function cambiarEstado(pedido, estado) {
     try {
-      await pedidosService.actualizar(pedido.id, { estado });
+      await pedidosService.cambiarEstado(pedido.id, estado);
       toast(`Pedido #${pedido.id} marcado como ${estado}.`);
       recargar();
     } catch (err) {

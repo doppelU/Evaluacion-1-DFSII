@@ -21,7 +21,7 @@ export default function Dashboard() {
     const [productos, usuarios, pedidos] = await Promise.all([
       productosService.listar(),
       usuariosService.listar(),
-      pedidosService.listar("?_sort=id&_order=desc"),
+      pedidosService.listar(),
     ]);
     return { productos, usuarios, pedidos };
   }, []);

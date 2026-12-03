@@ -65,30 +65,20 @@ export default function Checkout() {
       return;
     }
     try {
+      // El backend recalcula precios, envío y total, y descuenta stock (no se confía en el navegador).
       const pedido = await pedidosService.crearPedido({
-        usuarioId: usuario?.id ?? null,
-        fecha: new Date().toISOString(),
-        estado: "pagado",
         cliente: { nombre: v.nombre.trim(), email: v.email.trim().toLowerCase(), telefono: v.telefono.trim() },
         envio: {
           tipo: v.entrega,
           direccion: v.entrega === "retiro" ? "Retiro en tienda" : v.direccion.trim(),
           comuna: v.comuna.trim(),
           ciudad: v.ciudad.trim(),
-          costo: envio,
         },
         pago: { metodo: v.pago, ultimos4: v.pago === "tarjeta" ? v.tarjeta.replace(/\s/g, "").slice(-4) : null },
-        items: lineas.map((l) => ({
-          productoId: l.producto.id,
-          nombre: l.producto.nombre,
-          precioUnitario: l.unitario,
-          cantidad: l.cantidad,
-        })),
-        subtotal,
-        total,
+        items: lineas.map((l) => ({ productoId: l.producto.id, cantidad: l.cantidad })),
       });
       finalizada.current = true;
-      navigate(`/compra-exitosa/${pedido.id}`);
+      navigate(`/compra-exitosa/${pedido.id}`, { state: { pedido } });
       vaciar();
       refrescar();
     } catch (err) {

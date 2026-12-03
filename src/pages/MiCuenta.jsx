@@ -29,7 +29,7 @@ export default function MiCuenta() {
     },
     esquema
   );
-  const { data: pedidos, cargando, error, recargar } = useFetch(() => pedidosService.listarPorUsuario(usuario.id), [usuario.id]);
+  const { data: pedidos, cargando, error, recargar } = useFetch(() => pedidosService.listarMios(), [usuario.id]);
 
   async function guardar(e) {
     e.preventDefault();

@@ -1,47 +1,81 @@
-import { request, ApiError } from "../src/services/api";
-import { usuariosService } from "../src/services/usuariosService";
+import { request, ApiError, CLAVE_SESION, EVENTO_SESION_EXPIRADA } from "../src/services/api";
+import { authService } from "../src/services/authService";
 import { pedidosService } from "../src/services/pedidosService";
 import { mockFetch } from "./helpers";
 
 describe("services/api", () => {
-  it("lanza ApiError con el status cuando la API responde con error", async () => {
+  afterEach(() => localStorage.removeItem(CLAVE_SESION));
+
+  it("lanza ApiError con el status y el mensaje que envía el backend", async () => {
+    spyOn(window, "fetch").and.resolveTo({ ok: false, status: 409, json: async () => ({ status: 409, message: "Ya existe una cuenta con ese correo." }) });
+    await expectAsync(request("/auth/registro", { method: "POST", body: {} })).toBeRejectedWith(
+      jasmine.objectContaining({ status: 409, message: "Ya existe una cuenta con ese correo." })
+    );
+  });
+
+  it("usa un mensaje genérico si el error no trae cuerpo", async () => {
     mockFetch({});
     await expectAsync(request("/nada")).toBeRejectedWithError(ApiError, /404/);
   });
 
-  it("lanza un mensaje claro si no hay conexión con la API", async () => {
+  it("lanza un mensaje claro si no hay conexión con el servidor", async () => {
     spyOn(window, "fetch").and.rejectWith(new TypeError("fail"));
-    await expectAsync(request("/productos")).toBeRejectedWithError(/json-server/);
+    await expectAsync(request("/productos")).toBeRejectedWithError(/No se pudo conectar/);
+  });
+
+  it("envía el token JWT guardado en el header Authorization", async () => {
+    localStorage.setItem(CLAVE_SESION, JSON.stringify({ token: "abc.def.ghi" }));
+    const f = mockFetch({ "/api/auth/me": { id: 1 } });
+    await request("/auth/me");
+    expect(f.calls.mostRecent().args[1].headers.Authorization).toBe("Bearer abc.def.ghi");
+  });
+
+  it("no envía Authorization si no hay sesión", async () => {
+    const f = mockFetch({ "/api/productos": [] });
+    await request("/productos");
+    expect(f.calls.mostRecent().args[1].headers.Authorization).toBeUndefined();
+  });
+
+  it("avisa que la sesión expiró cuando el backend responde 401 a un token", async () => {
+    localStorage.setItem(CLAVE_SESION, JSON.stringify({ token: "vencido" }));
+    spyOn(window, "fetch").and.resolveTo({ ok: false, status: 401, json: async () => ({ message: "Debes iniciar sesión" }) });
+    const escucha = jasmine.createSpy("expirada");
+    window.addEventListener(EVENTO_SESION_EXPIRADA, escucha);
+    await expectAsync(request("/auth/me")).toBeRejected();
+    window.removeEventListener(EVENTO_SESION_EXPIRADA, escucha);
+    expect(escucha).toHaveBeenCalled();
   });
 });
 
-describe("usuariosService", () => {
-  it("login devuelve el usuario si las credenciales coinciden y null si no", async () => {
-    const usuario = { id: 2, email: "cliente@circuito.cl", rol: "cliente" };
-    const f = mockFetch({
-      "/usuarios?email=cliente%40circuito.cl&password=ok": [usuario],
-      "/usuarios?email=cliente%40circuito.cl&password=mal": [],
-    });
-    expect(await usuariosService.login("CLIENTE@circuito.cl", "ok")).toEqual(usuario);
-    expect(await usuariosService.login("cliente@circuito.cl", "mal")).toBeNull();
-    expect(f).toHaveBeenCalledTimes(2);
+describe("authService", () => {
+  it("login envía el correo normalizado y devuelve token + usuario", async () => {
+    const respuesta = { token: "t", expiraEn: "2030-01-01T00:00:00Z", usuario: { id: 2, rol: "cliente" } };
+    const f = mockFetch({ "POST /api/auth/login": respuesta });
+    expect(await authService.login(" CLIENTE@circuito.cl ", "cliente123")).toEqual(respuesta);
+    expect(JSON.parse(f.calls.mostRecent().args[1].body)).toEqual({ email: "cliente@circuito.cl", password: "cliente123" });
   });
 });
 
 describe("pedidosService.crearPedido", () => {
-  const pedido = { items: [{ productoId: 1, nombre: "Teclado", cantidad: 2 }] };
-
-  it("crea el pedido y descuenta el stock de cada producto", async () => {
-    const f = mockFetch({ "/productos/1": { id: 1, stock: 5 }, "POST /pedidos": { id: 9 }, "PATCH /productos/1": {} });
-    const creado = await pedidosService.crearPedido(pedido);
+  it("envía solo productos y cantidades (precios y total los calcula el backend)", async () => {
+    const f = mockFetch({ "POST /api/pedidos": { id: 9, total: 1000 } });
+    const creado = await pedidosService.crearPedido({
+      cliente: { nombre: "Ana", email: "ana@correo.cl", telefono: "+56 9 1234 5678" },
+      envio: { tipo: "retiro", direccion: "Retiro en tienda", comuna: "", ciudad: "", costo: 0 },
+      pago: { metodo: "transferencia", ultimos4: null },
+      items: [{ productoId: 1, nombre: "Teclado", precioUnitario: 1, cantidad: 2 }],
+    });
     expect(creado.id).toBe(9);
-    const patch = f.calls.allArgs().find(([, o]) => o?.method === "PATCH");
-    expect(JSON.parse(patch[1].body)).toEqual({ stock: 3 });
+    const cuerpo = JSON.parse(f.calls.mostRecent().args[1].body);
+    expect(cuerpo.items).toEqual([{ productoId: 1, cantidad: 2 }]);
+    expect(cuerpo.total).toBeUndefined();
+    expect(cuerpo.envio.costo).toBeUndefined();
   });
 
-  it("rechaza la compra y no crea el pedido si el stock es insuficiente", async () => {
-    const f = mockFetch({ "/productos/1": { id: 1, stock: 1 } });
-    await expectAsync(pedidosService.crearPedido(pedido)).toBeRejectedWithError(/Stock insuficiente/);
-    expect(f.calls.allArgs().some(([, o]) => o?.method === "POST")).toBeFalse();
+  it("propaga el error de stock insuficiente que responde el backend", async () => {
+    spyOn(window, "fetch").and.resolveTo({ ok: false, status: 409, json: async () => ({ message: 'Stock insuficiente para "Teclado".' }) });
+    await expectAsync(
+      pedidosService.crearPedido({ cliente: {}, envio: { tipo: "retiro" }, pago: {}, items: [{ productoId: 1, cantidad: 99 }] })
+    ).toBeRejectedWithError(/Stock insuficiente/);
   });
 });

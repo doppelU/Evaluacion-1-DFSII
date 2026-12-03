@@ -11,23 +11,24 @@ import Modal from "../../components/Modal";
 import { Cargando, ErrorApi } from "../../components/Estado";
 
 const VACIO = { nombre: "", email: "", password: "", rol: "cliente" };
-const esquema = {
+// Al editar, la contraseña es opcional: si se deja vacía se mantiene la actual.
+const esquemaPara = (editando) => ({
   nombre: (v) => validar.requerido(v, 3),
   email: validar.email,
-  password: validar.password,
+  password: (v) => (editando && !v ? "" : validar.password(v)),
   rol: () => "",
-};
+});
 
 export default function UsuariosAdmin() {
   const { usuario: yo } = useAuth();
   const toast = useToast();
   const { data: usuarios, cargando, error, recargar } = useFetch(() => usuariosService.listar(), []);
-  const form = useFormulario(VACIO, esquema);
   const [editando, setEditando] = useState(null);
+  const form = useFormulario(VACIO, esquemaPara(!!editando));
   const [aEliminar, setAEliminar] = useState(null);
 
   function abrir(u) {
-    form.reset(u ? { nombre: u.nombre, email: u.email, password: u.password, rol: u.rol } : VACIO);
+    form.reset(u ? { nombre: u.nombre, email: u.email, password: "", rol: u.rol } : VACIO);
     setEditando(u ? u.id : 0);
   }
 
@@ -36,10 +37,6 @@ export default function UsuariosAdmin() {
     if (!form.enviar()) return;
     const datos = { ...form.valores, nombre: form.valores.nombre.trim(), email: form.valores.email.trim().toLowerCase() };
     try {
-      if (await usuariosService.existeEmail(datos.email, editando || undefined)) {
-        toast("Ya existe un usuario con ese correo.", "error");
-        return;
-      }
       if (editando) await usuariosService.actualizar(editando, datos);
       else await usuariosService.crear(datos);
       toast(editando ? "Usuario actualizado." : "Usuario creado.");
@@ -104,7 +101,7 @@ export default function UsuariosAdmin() {
         <form id="form-usuario" onSubmit={guardar} noValidate className="d-flex flex-column gap-3">
           <CampoFormulario id="u-nombre" label="Nombre" {...form.props("nombre")} />
           <CampoFormulario id="u-email" label="Correo" type="email" {...form.props("email")} />
-          <CampoFormulario id="u-pass" label="Contraseña" type="text" {...form.props("password")} />
+          <CampoFormulario id="u-pass" label={editando ? "Nueva contraseña (vacío = mantener)" : "Contraseña"} type="password" autoComplete="new-password" {...form.props("password")} />
           <CampoFormulario as="select" id="u-rol" label="Rol" {...form.props("rol")}>
             <option value="cliente">Cliente</option>
             <option value="admin">Administrador</option>

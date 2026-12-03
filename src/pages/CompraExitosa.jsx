@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { useFetch } from "../hooks/useFetch";
 import { pedidosService } from "../services/pedidosService";
 import ResumenPedido from "../components/ResumenPedido";
@@ -7,10 +7,18 @@ import { formatoFecha } from "../utils/format";
 
 export default function CompraExitosa() {
   const { id } = useParams();
-  const { data: pedido, cargando, error, recargar } = useFetch(
-    () => pedidosService.obtener(id).catch((e) => (e.status === 404 ? false : Promise.reject(e))),
+  const { state } = useLocation();
+  // Recién comprado: el pedido llega por el state de la navegación (sirve también para compras como invitado).
+  // Si se recarga la página, se pide al backend (solo el dueño o un admin pueden verlo).
+  const recibido = state?.pedido?.id === Number(id) ? state.pedido : null;
+  const { data, cargando, error, recargar } = useFetch(
+    () =>
+      recibido
+        ? Promise.resolve(recibido)
+        : pedidosService.obtener(id).catch((e) => ([401, 403, 404].includes(e.status) ? false : Promise.reject(e))),
     [id]
   );
+  const pedido = data;
 
   if (cargando) return <Cargando />;
   if (error) return <ErrorApi mensaje={error} onReintentar={recargar} />;
