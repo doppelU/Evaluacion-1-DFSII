@@ -45,7 +45,9 @@ ENV
 fi
 
 # 4. Backend + base de datos
-docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+# (docker build clásico: el "compose --build" de Amazon Linux exige un buildx más nuevo)
+docker build -t circuito-api .
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
 
 # 5. Frontend: se compila con la IP del backend y se sube al bucket S3
 cd /home/ec2-user/app

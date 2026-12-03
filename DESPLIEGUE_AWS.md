@@ -52,7 +52,8 @@ cd Evaluacion-1-DFSII/backend
 cp .env.prod.example .env.prod
 nano .env.prod      # passwords, JWT_SECRET (openssl rand -base64 48) y CORS_ORIGINS = URL del sitio S3
 chmod 600 .env.prod
-docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+docker build -t circuito-api .
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
 docker compose -f docker-compose.prod.yml logs -f api      # esperar "Started CircuitoApplication"
 curl http://localhost/api/productos
 ```
@@ -88,7 +89,7 @@ Objetos → Cargar → arrastrar el **contenido** de `dist/` (index.html + asset
 ## Actualizar después de cambios
 ```bash
 cd ~/Evaluacion-1-DFSII && git pull
-cd backend && docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+cd backend && docker build -t circuito-api . && docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
 ```
 
 ## Al terminar el curso
