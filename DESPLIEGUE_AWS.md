@@ -7,6 +7,16 @@ Navegador ──► http://BUCKET.s3-website-us-east-1.amazonaws.com   (React, S
           └─► http://IP_ELASTICA/api                              (EC2: contenedor api :80 → 8080 ──► contenedor mysql)
 ```
 
+## Opción rápida (automatizada)
+
+En la terminal del Learner Lab (botón Start Lab → terminal de la izquierda):
+
+```bash
+curl -sL https://raw.githubusercontent.com/doppelU/Evaluacion-1-DFSII/main/deploy/aws-cli.sh | bash
+```
+
+Crea la IP elástica, el grupo de seguridad, el bucket S3 (sitio estático) y la EC2. La EC2 se configura sola con `deploy/ec2-user-data.sh` (Docker, backend + MySQL, compila el frontend y lo sube a S3). Abajo están los mismos pasos hechos a mano.
+
 ## 1. Learner Lab
 AWS Academy → Learner Lab → **Start Lab** → esperar círculo verde → **AWS Details** → descargar `labsuser.pem` (PEM).
 Windows: `icacls labsuser.pem /inheritance:r` y `icacls labsuser.pem /grant:r "$($env:USERNAME):(R)"`.
